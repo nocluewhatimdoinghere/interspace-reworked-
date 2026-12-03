@@ -105,10 +105,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             hasTrackpad = MultitouchMonitor.shared.start()
         }
 
+        TrackpadSettings.refresh()
+        MultitouchMonitor.shared.minimumFingerCount = TrackpadSettings.minimumFingerCount
+
         let active = settings.transition.isCustom && hasAccessibility && hasScreenRecording && tapInstalled && hasTrackpad
             && Spaces.isAvailable
+        let fingers = "\(TrackpadSettings.describe(TrackpadSettings.builtInFingers))/\(TrackpadSettings.describe(TrackpadSettings.externalFingers))"
         let status = "active=\(active) transition=\(settings.transition.rawValue) accessibility=\(hasAccessibility) "
-            + "screenRecording=\(hasScreenRecording) tap=\(tapInstalled) trackpad=\(hasTrackpad) spaces=\(Spaces.isAvailable)"
+            + "screenRecording=\(hasScreenRecording) tap=\(tapInstalled) trackpad=\(hasTrackpad) fingers=\(fingers) spaces=\(Spaces.isAvailable)"
         if status != lastStatus {
             lastStatus = status
             log.notice("\(status, privacy: .public)")
@@ -148,7 +152,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// `evaluate` runs every 2 s only while its result can change with no notice to the app:
     /// - a part is missing (a permission not given yet, no trackpad found, a tap not installed);
     /// - System Settings is in front, where the user gives and takes away the permissions and changes
-    ///   the keyboard shortcuts.
+    ///   the keyboard shortcuts and trackpad gestures.
     /// At all other times the app has no timer. A change of the app's own settings, a wake, a change of
     /// the displays and the menu call `evaluate` directly.
     private func updatePolling() {

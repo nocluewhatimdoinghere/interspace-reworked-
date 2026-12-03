@@ -28,6 +28,9 @@ private func diagnose() {
     print("Multitouch devices: \(monitor.start() ? monitor.deviceCount : 0)")
     monitor.stop()
 
+    TrackpadSettings.refresh()
+    print("Trackpad swipe fingers: built-in=\(TrackpadSettings.describe(TrackpadSettings.builtInFingers)), external=\(TrackpadSettings.describe(TrackpadSettings.externalFingers))")
+
     print("Space list API: \(Spaces.isAvailable)")
     for screen in NSScreen.screens {
         let size = "\(Int(screen.frame.width))x\(Int(screen.frame.height)) @\(screen.backingScaleFactor)x"

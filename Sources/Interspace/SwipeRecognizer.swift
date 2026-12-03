@@ -21,8 +21,6 @@ final class SwipeRecognizer {
         case ignored
     }
 
-    private static let fingerRange = 3...4
-
     private var state = State.idle
     private var device: UInt = 0
     private var fingerCount = 0
@@ -34,14 +32,28 @@ final class SwipeRecognizer {
     func handle(_ frame: TouchFrame) {
         if state != .idle, frame.device != device { return }
 
+        guard let range = TrackpadSettings.fingerRange(isBuiltIn: frame.isBuiltIn) else {
+            switch state {
+            case .active:
+                state = .idle
+                onEnd?(0, true)
+            case .pending:
+                state = .idle
+                onDisarm?()
+            case .idle, .ignored:
+                state = .idle
+            }
+            return
+        }
+
         let count = frame.points.count
         let centroid = Self.centroid(of: frame.points)
 
         switch state {
         case .idle:
-            guard count >= Self.fingerRange.lowerBound else { return }
+            guard count >= range.lowerBound else { return }
             device = frame.device
-            guard count <= Self.fingerRange.upperBound else {
+            guard count <= range.upperBound else {
                 state = .ignored
                 return
             }
@@ -51,12 +63,12 @@ final class SwipeRecognizer {
             onArm?()
 
         case .pending:
-            if count < Self.fingerRange.lowerBound {
+            if count < range.lowerBound {
                 state = .idle
                 onDisarm?()
                 return
             }
-            if count > Self.fingerRange.upperBound {
+            if count > range.upperBound {
                 state = .ignored
                 onDisarm?()
                 return
@@ -81,14 +93,14 @@ final class SwipeRecognizer {
             }
 
         case .active:
-            if count < Self.fingerRange.lowerBound {
+            if count < range.lowerBound {
                 // The lift frame is not used for position: the centroid jumps when a finger leaves.
                 let velocity = releaseVelocity(at: frame.timestamp)
                 state = .idle
                 onEnd?(velocity, false)
                 return
             }
-            if count > Self.fingerRange.upperBound {
+            if count > range.upperBound {
                 state = .ignored
                 onEnd?(0, true)
                 return
@@ -106,7 +118,7 @@ final class SwipeRecognizer {
             onChange?(dx)
 
         case .ignored:
-            if count < Self.fingerRange.lowerBound {
+            if count < range.lowerBound {
                 state = .idle
             }
         }
