@@ -358,16 +358,24 @@ private struct GlassSlider: View {
     }
 
     @ViewBuilder private var thumb: some View {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             Color.clear
                 .frame(width: Self.thumbSize.width, height: Self.thumbSize.height)
                 .glassEffect(press.isPressed ? .clear : .regular, in: Capsule())
         } else {
-            Capsule()
-                .fill(Color.white)
-                .frame(width: Self.thumbSize.width, height: Self.thumbSize.height)
-                .shadow(color: .black.opacity(0.25), radius: 1.5, y: 0.5)
+            fallbackThumb
         }
+        #else
+        fallbackThumb
+        #endif
+    }
+
+    private var fallbackThumb: some View {
+        Capsule()
+            .fill(Color.white)
+            .frame(width: Self.thumbSize.width, height: Self.thumbSize.height)
+            .shadow(color: .black.opacity(0.25), radius: 1.5, y: 0.5)
     }
 
     private func track(_ phase: PointerTracker.Phase, x: CGFloat, thumbCentre: CGFloat, travel: CGFloat) {

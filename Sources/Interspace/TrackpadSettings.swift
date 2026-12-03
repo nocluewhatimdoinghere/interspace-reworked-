@@ -30,9 +30,9 @@ enum TrackpadSettings {
     /// The allowed finger range for a touch frame's device.
     static func fingerRange(isBuiltIn: Bool?) -> ClosedRange<Int>? {
         switch isBuiltIn {
-        case true: return builtInFingers
-        case false: return externalFingers
-        case nil: return builtInFingers ?? externalFingers
+        case .some(true): return builtInFingers
+        case .some(false): return externalFingers
+        case .none: return builtInFingers ?? externalFingers
         }
     }
 

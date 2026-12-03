@@ -280,10 +280,11 @@ struct TransitionPreview: View {
         let faceRadius = Self.cornerRadius / width
 
         // The sides that face the eye, the furthest first.
-        let sides = (0..<3)
-            .map { (index: $0, offset: CGFloat($0) - progress) }
-            .filter { abs($0.offset) * TransitionMath.hexFaceAngle < .pi / 2 }
-            .sorted { abs($0.offset) > abs($1.offset) }
+        let sides: [(index: Int, offset: CGFloat)] = (0..<3).compactMap { index in
+            let offset = CGFloat(index) - progress
+            guard abs(offset) * TransitionMath.hexFaceAngle < .pi / 2 else { return nil }
+            return (index: index, offset: offset)
+        }.sorted { abs($0.offset) > abs($1.offset) }
 
         for side in sides {
             let face = roundedQuad(
